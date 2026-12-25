@@ -246,3 +246,4 @@ public final class TelemetryHistoryStore {
         try? buffer.write(to: fileURL, options: .atomic)
     }
 }
+
