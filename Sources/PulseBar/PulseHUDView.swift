@@ -46,12 +46,17 @@ struct PulseHUDView: View {
         HStack(spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "waveform.path.ecg")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(PulseTheme.cpuCyan)
-                Text("PULSEBAR")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .tracking(1.6)
-                    .foregroundStyle(PulseTheme.textPrimary.opacity(0.9))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("PULSEBAR")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .tracking(1.6)
+                        .foregroundStyle(PulseTheme.textPrimary.opacity(0.92))
+                    Link("by DigiRevLabs", destination: URL(string: "https://digirevlabs.com")!)
+                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .foregroundStyle(PulseTheme.cpuCyan.opacity(0.85))
+                }
             }
 
             Spacer()

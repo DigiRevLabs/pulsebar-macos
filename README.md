@@ -1,4 +1,6 @@
-# PulseBar — Open-Source macOS System Telemetry
+# PulseBar — by [DigiRevLabs](https://digirevlabs.com)
+
+> **Part of the [DigiRevLabs](https://digirevlabs.com) Open-Source Suite** — Explore more native apps, browser tools, and retro games at **[digirevlabs.com](https://digirevlabs.com)**.
 
 A fast, lightweight, 100% open-source alternative to iStat Menus built in pure Swift 6 + SwiftUI by **DigiRevLabs**.
 
