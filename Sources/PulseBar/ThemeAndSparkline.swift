@@ -61,6 +61,35 @@ struct SparklineChart: View {
     }
 }
 
+struct HistoryBarChart: View {
+    let buckets: [Double]
+    let maxValue: Double?
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let count = max(buckets.count, 1)
+            let ceiling = max(maxValue ?? (buckets.max() ?? 1), 1)
+            let gap: CGFloat = 2
+            let totalGap = gap * CGFloat(max(0, count - 1))
+            let barW = max(2, (size.width - totalGap) / CGFloat(count))
+
+            for (index, raw) in buckets.enumerated() {
+                let x = CGFloat(index) * (barW + gap)
+                let clamped = min(ceiling, max(0, raw))
+                let ratio = CGFloat(clamped / ceiling)
+                let h = clamped > 0 ? max(3, ratio * (size.height - 2)) : 2
+                let rect = CGRect(x: x, y: size.height - h, width: barW, height: h)
+                let path = Path(roundedRect: rect, cornerRadius: min(2, barW / 2))
+                ctx.fill(
+                    path,
+                    with: .color(clamped > 0 ? color.opacity(0.85) : Color.white.opacity(0.08))
+                )
+            }
+        }
+    }
+}
+
 struct WindowConfigurator: NSViewRepresentable {
     let isFloating: Bool
 

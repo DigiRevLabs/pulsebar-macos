@@ -17,6 +17,9 @@ public final class PulseMonitor {
     public private(set) var cpuHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
     public private(set) var memoryHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
     public private(set) var netDownHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
+    public private(set) var historyVersion: Int = 0
+
+    public var selectedRange: HistoryRange = .live
 
     public var showCPUInMenuBar: Bool {
         didSet { defaults.set(showCPUInMenuBar, forKey: Keys.showCPU) }
@@ -31,10 +34,21 @@ public final class PulseMonitor {
         didSet { defaults.set(showBatteryInMenuBar, forKey: Keys.showBattery) }
     }
 
+    public let historyStore: TelemetryHistoryStore
+
     private let sampler = TelemetrySampler()
     private let defaults: UserDefaults
     private var pollTask: Task<Void, Never>?
     private var tickCount = 0
+    private var lastPersistedDate: Date?
+
+    // Minute-level rolling accumulators for smooth persisted logs
+    private var accCPU: Double = 0
+    private var accMemPct: Double = 0
+    private var accMemGB: Double = 0
+    private var accNetDown: Double = 0
+    private var accNetUp: Double = 0
+    private var accSamples: Int = 0
 
     private enum Keys {
         static let showCPU = "pulsebar.menu.cpu"
@@ -43,8 +57,13 @@ public final class PulseMonitor {
         static let showBattery = "pulsebar.menu.battery"
     }
 
-    public init(defaults: UserDefaults = .standard, startPolling: Bool = true) {
+    public init(
+        defaults: UserDefaults = .standard,
+        historyStore: TelemetryHistoryStore = TelemetryHistoryStore(),
+        startPolling: Bool = true
+    ) {
         self.defaults = defaults
+        self.historyStore = historyStore
         self.showCPUInMenuBar = defaults.object(forKey: Keys.showCPU) as? Bool ?? true
         self.showMemoryInMenuBar = defaults.object(forKey: Keys.showMemory) as? Bool ?? true
         self.showNetworkInMenuBar = defaults.object(forKey: Keys.showNetwork) as? Bool ?? false
@@ -56,15 +75,45 @@ public final class PulseMonitor {
         }
     }
 
+    public var cpuWindowSummary: MetricWindowSummary {
+        _ = historyVersion
+        return historyStore.summarize(range: selectedRange) { $0.cpuPercent }
+    }
+
+    public var memoryWindowSummary: MetricWindowSummary {
+        _ = historyVersion
+        return historyStore.summarize(range: selectedRange) { $0.memoryPercent }
+    }
+
+    public var netDownWindowSummary: MetricWindowSummary {
+        _ = historyVersion
+        return historyStore.summarize(range: selectedRange) { $0.netDownBytesPerSec }
+    }
+
+    public var totalStoredSamples: Int {
+        _ = historyVersion
+        return historyStore.entries.count
+    }
+
+    public func exportCSV(for range: HistoryRange? = nil) -> String {
+        let target = range ?? (selectedRange == .live ? .day24h : selectedRange)
+        return historyStore.exportCSV(for: target)
+    }
+
+    public func exportJSON(for range: HistoryRange? = nil) -> Data {
+        let target = range ?? (selectedRange == .live ? .day24h : selectedRange)
+        return historyStore.exportJSON(for: target)
+    }
+
     public func sampleNow() {
         tickCount += 1
+        let now = Date()
         cpu = sampler.sampleCPU()
         memory = sampler.sampleMemory()
-        network = sampler.sampleNetwork()
+        network = sampler.sampleNetwork(now: now)
         uptimeSeconds = ProcessInfo.processInfo.systemUptime
         loadAverage = sampler.sampleLoadAverage()
 
-        // Disk & battery change slowly — refresh every 5 ticks (and first tick)
         if tickCount == 1 || tickCount % 5 == 0 {
             disk = sampler.sampleDisk()
             battery = sampler.sampleBattery()
@@ -73,6 +122,42 @@ public final class PulseMonitor {
         append(&cpuHistory, value: cpu.totalPercent)
         append(&memoryHistory, value: memory.usedPercent)
         append(&netDownHistory, value: network.downloadBytesPerSec)
+
+        // Accumulate for 1-minute persistent snapshots (and persist immediately on tick 2 so fresh installs have data right away)
+        accCPU += cpu.totalPercent
+        accMemPct += memory.usedPercent
+        accMemGB += Double(memory.usedBytes) / 1_073_741_824.0
+        accNetDown += network.downloadBytesPerSec
+        accNetUp += network.uploadBytesPerSec
+        accSamples += 1
+
+        let shouldPersistFirst = lastPersistedDate == nil && tickCount >= 2
+        let shouldPersistInterval = lastPersistedDate.map { now.timeIntervalSince($0) >= 60 } ?? false
+
+        if (shouldPersistFirst || shouldPersistInterval) && accSamples > 0 {
+            let count = Double(accSamples)
+            let entry = TelemetryLogEntry(
+                timestamp: now,
+                cpuPercent: accCPU / count,
+                memoryPercent: accMemPct / count,
+                memoryUsedGB: accMemGB / count,
+                netDownBytesPerSec: accNetDown / count,
+                netUpBytesPerSec: accNetUp / count,
+                diskUsedPercent: disk.usedPercent,
+                batteryPercent: battery.percent,
+                load1m: loadAverage.0
+            )
+            historyStore.append(entry)
+            historyVersion += 1
+            lastPersistedDate = now
+
+            accCPU = 0
+            accMemPct = 0
+            accMemGB = 0
+            accNetDown = 0
+            accNetUp = 0
+            accSamples = 0
+        }
     }
 
     private func append(_ buffer: inout [Double], value: Double) {
@@ -93,4 +178,3 @@ public final class PulseMonitor {
         }
     }
 }
-

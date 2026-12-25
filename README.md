@@ -12,6 +12,8 @@ A fast, lightweight, 100% open-source alternative to iStat Menus built in pure S
   - **Network:** Live Download & Upload throughput across active interfaces (`getifaddrs`)
   - **Disk & Power:** Free disk capacity, battery percentage & charging status (`IOKit.ps`)
   - **System:** Live uptime and 1m / 5m / 15m load averages
+- **Historical Metrics (`Live` | `24H` | `7D` | `30D`):** Persists lightweight 1-minute telemetry snapshots locally (`~/Library/Application Support/DigiRevLabs/PulseBar/telemetry-history.jsonl`, auto-pruned to 30 days) and renders Avg/Peak historical bar charts
+- **1-Click Log Export (CSV & JSON):** Export `24H`, `7D`, or full `30D` telemetry logs via native macOS Save dialog
 - **Pin-on-Top Floating HUD:** Keep PulseBar floating quietly on your desktop or run it solely from the menu bar
 - **Zero Telemetry, Zero Subscriptions, MIT Licensed**
 
