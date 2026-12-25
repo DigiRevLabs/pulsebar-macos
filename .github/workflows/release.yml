@@ -1,0 +1,35 @@
+name: Release PulseBar macOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: swift test
+      - name: Build and bundle PulseBar.app
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bash scripts/bundle-app.sh "${VERSION}"
+      - name: Package zip and checksum
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent PulseBar.app "PulseBar-${VERSION}-macos.zip"
+          shasum -a 256 "PulseBar-${VERSION}-macos.zip" > "PulseBar-${VERSION}-macos.zip.sha256"
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/PulseBar-*-macos.zip
+            dist/PulseBar-*-macos.zip.sha256
+
