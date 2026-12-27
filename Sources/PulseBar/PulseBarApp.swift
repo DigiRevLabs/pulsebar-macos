@@ -6,7 +6,7 @@ import PulseCore
 struct PulseBarApp: App {
     @Environment(\.openWindow) private var openWindow
     @AppStorage("pulsebar.hasSeenWelcome") private var hasSeenWelcome = false
-    @State private var monitor = PulseMonitor()
+    @StateObject private var monitor = PulseMonitor()
     @State private var isFloating = false
 
     var body: some Scene {
@@ -20,7 +20,7 @@ struct PulseBarApp: App {
                     )
                 } else {
                     WelcomeView {
-                        withAnimation(.snappy(duration: 0.25)) {
+                        withAnimation(.easeOut(duration: 0.25)) {
                             hasSeenWelcome = true
                         }
                     }

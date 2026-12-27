@@ -1,36 +1,35 @@
+import Combine
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-public final class PulseMonitor {
+public final class PulseMonitor: ObservableObject {
     public static let maxHistoryPoints = 48
 
-    public private(set) var cpu: CPUMetrics = .zero
-    public private(set) var memory: MemoryMetrics = .zero
-    public private(set) var network: NetworkMetrics = .zero
-    public private(set) var disk: DiskMetrics = .zero
-    public private(set) var battery: BatteryMetrics = .acOnly
-    public private(set) var uptimeSeconds: TimeInterval = 0
-    public private(set) var loadAverage: (Double, Double, Double) = (0, 0, 0)
+    @Published public private(set) var cpu: CPUMetrics = .zero
+    @Published public private(set) var memory: MemoryMetrics = .zero
+    @Published public private(set) var network: NetworkMetrics = .zero
+    @Published public private(set) var disk: DiskMetrics = .zero
+    @Published public private(set) var battery: BatteryMetrics = .acOnly
+    @Published public private(set) var uptimeSeconds: TimeInterval = 0
+    @Published public private(set) var loadAverage: (Double, Double, Double) = (0, 0, 0)
 
-    public private(set) var cpuHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
-    public private(set) var memoryHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
-    public private(set) var netDownHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
-    public private(set) var historyVersion: Int = 0
+    @Published public private(set) var cpuHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
+    @Published public private(set) var memoryHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
+    @Published public private(set) var netDownHistory: [Double] = Array(repeating: 0, count: maxHistoryPoints)
+    @Published public private(set) var historyVersion: Int = 0
 
-    public var selectedRange: HistoryRange = .live
+    @Published public var selectedRange: HistoryRange = .live
 
-    public var showCPUInMenuBar: Bool {
+    @Published public var showCPUInMenuBar: Bool {
         didSet { defaults.set(showCPUInMenuBar, forKey: Keys.showCPU) }
     }
-    public var showMemoryInMenuBar: Bool {
+    @Published public var showMemoryInMenuBar: Bool {
         didSet { defaults.set(showMemoryInMenuBar, forKey: Keys.showMemory) }
     }
-    public var showNetworkInMenuBar: Bool {
+    @Published public var showNetworkInMenuBar: Bool {
         didSet { defaults.set(showNetworkInMenuBar, forKey: Keys.showNetwork) }
     }
-    public var showBatteryInMenuBar: Bool {
+    @Published public var showBatteryInMenuBar: Bool {
         didSet { defaults.set(showBatteryInMenuBar, forKey: Keys.showBattery) }
     }
 

@@ -2,7 +2,7 @@ import SwiftUI
 import PulseCore
 
 struct MenuBarStatusView: View {
-    let monitor: PulseMonitor
+    @ObservedObject var monitor: PulseMonitor
 
     var body: some View {
         HStack(spacing: 6) {

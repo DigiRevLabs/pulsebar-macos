@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import PulseCore
 
 struct PulseHUDView: View {
-    @Bindable var monitor: PulseMonitor
+    @ObservedObject var monitor: PulseMonitor
     let isWindowMode: Bool
     var isFloating: Binding<Bool>? = nil
     var onOpenMainWindow: (() -> Void)? = nil
@@ -42,7 +42,7 @@ struct PulseHUDView: View {
         .frame(width: 376)
         .background(PulseTheme.background)
         .foregroundStyle(PulseTheme.textPrimary)
-        .animation(.snappy(duration: 0.2), value: showCustomize)
+        .animation(.easeOut(duration: 0.2), value: showCustomize)
         .animation(.easeOut(duration: 0.18), value: monitor.selectedRange)
     }
 

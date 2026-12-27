@@ -17,13 +17,19 @@ A fast, lightweight, 100% open-source alternative to iStat Menus built in pure S
 - **Pin-on-Top Floating HUD:** Keep PulseBar floating quietly on your desktop or run it solely from the menu bar
 - **Zero Telemetry, Zero Subscriptions, MIT Licensed**
 
+## Compatibility
+- **macOS 13.0 Ventura or later** — Universal Binary (**Apple Silicon & Intel Macs**)
+
 ## Build & Run
 ```bash
 git clone https://github.com/DigiRevLabs/pulsebar-macos.git
 cd pulsebar-macos
-bash scripts/bundle-app.sh 0.1.0
+swift test
+bash scripts/bundle-app.sh 0.2.1
 open dist/PulseBar.app
 ```
+
+> **Gatekeeper note for unsigned GitHub builds:** After moving `PulseBar.app` into `/Applications`, run `xattr -cr /Applications/PulseBar.app` once.
 
 ## License
 MIT License — Copyright (c) 2026 [DigiRevLabs](https://digirevlabs.com).
