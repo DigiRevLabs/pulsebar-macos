@@ -14,14 +14,6 @@ struct PulseHUDView: View {
 
     var body: some View {
         ZStack {
-            RadialGradient(
-                colors: [PulseTheme.cpuCyan.opacity(0.11), Color.clear],
-                center: .top,
-                startRadius: 10,
-                endRadius: 260
-            )
-            .ignoresSafeArea()
-
             VStack(spacing: 11) {
                 headerRow
                 rangeSwitcherRow

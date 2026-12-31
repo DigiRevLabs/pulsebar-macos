@@ -5,25 +5,20 @@ struct WelcomeView: View {
 
     var body: some View {
         ZStack {
-            RadialGradient(
-                colors: [PulseTheme.cpuCyan.opacity(0.18), Color.clear],
-                center: .top,
-                startRadius: 10,
-                endRadius: 240
-            )
-            .ignoresSafeArea()
-
             VStack(spacing: 18) {
                 ZStack {
-                    Circle()
-                        .fill(PulseTheme.cpuCyan.opacity(0.14))
-                        .frame(width: 64, height: 64)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(PulseTheme.surface)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(PulseTheme.border, lineWidth: 1)
+                        )
+                        .frame(width: 56, height: 56)
                     Image(systemName: "waveform.path.ecg")
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.system(size: 24, weight: .semibold))
                         .foregroundStyle(PulseTheme.cpuCyan)
-                        .shadow(color: PulseTheme.cpuCyan.opacity(0.6), radius: 8)
                 }
-                .padding(.top, 6)
+                .padding(.top, 8)
 
                 VStack(spacing: 6) {
                     Text("Welcome to PulseBar")
@@ -67,11 +62,10 @@ struct WelcomeView: View {
                             .font(.system(size: 12, weight: .bold))
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 38)
-                    .background(PulseTheme.cpuCyan)
-                    .foregroundStyle(Color.black)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .shadow(color: PulseTheme.cpuCyan.opacity(0.28), radius: 10, y: 3)
+                    .frame(height: 36)
+                    .background(PulseTheme.textPrimary)
+                    .foregroundStyle(PulseTheme.background)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.return, modifiers: [])
